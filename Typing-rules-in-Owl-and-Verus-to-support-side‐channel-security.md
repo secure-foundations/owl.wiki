@@ -66,10 +66,11 @@ let ctxt = enc(get(k'), get(m)) in ...
 ```
 If either `m` or `m'` does not flow to `adv`, then `ctxt` does not flow to `adv`. So it is not safe to leak this value to the adversary. Since every `PublicBuf` in the implementation can leak, we cannot allow `ctxt` to have type `PublicBuf`. Another way to see this is that we do not have an IFC proof that `ctxt` is public, so we cannot declassify it. But the encryption operation is intrinsically declassifying.
 
-To summarize: putting the "wrong" arguments into enc or dec will declassify the wrong values.
---> We need to prevent Rust from observing this---use declassification tokens.
------> We need to prevent the source from doing insecure declassifications, so that the generated tokens are sound.
---------> We need to guarantee that the result of a declassifying crypto operation is indeed declassifiable.
+To summarize: 
+- Putting the "wrong" arguments into enc or dec will declassify the wrong values.
+- We need to prevent Rust from observing this---use declassification tokens.
+- We need to prevent the source from doing insecure declassifications, so that the generated tokens are sound.
+- We need to guarantee that the result of a declassifying crypto operation is indeed declassifiable.
 
 Fortunately, protocols like the above are "bad", in the sense that the value `ctxt` with type `Data<[m] /\ [m']>` is generally not useful. Indeed, we generated it by using the wrong key to encrypt the message. So we can just ask the Owl typechecker to disallow these cases---they can create soundness issues in extraction, and may not be useful in protocol modeling.
 
